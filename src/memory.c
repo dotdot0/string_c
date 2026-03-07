@@ -13,12 +13,12 @@
 Allocates new amount of memory 
 for string based on old and new size
 */
-char* allocate(char* pointer, int old_size, int new_size){
+char* allocate(char* pointer, size_t new_size){
   if(new_size == 0){
     free(pointer);
     return nullptr;
   }
   char *result = realloc(pointer, new_size);
-  if(result == nullptr) exit(1);
+  if(result == nullptr) exit(1);//exit might be too harsh sometimes
   return result;
 }

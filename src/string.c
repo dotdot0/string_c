@@ -4,100 +4,92 @@
 #include <stdio.h>
 
 
+
 void init_string(string *s){
   s->arr = NULL;
   s->capacity = 0;
   s->len = 0;
 }
-
-int len_str(string s){
-  return s.len; 
+//because malloc/realloc use size_t
+size_t len_str(const string *s){
+  return s->len; 
 }
 
-int capacity_str(string s){
-  return s.capacity;
+size_t capacity_str(const string *s){
+  return s->capacity;
 }
 
-char* str(string s){
-  return s.arr;
+const char* str(const string *s){
+  return s->arr;
+}
+char char_at(const string *s, size_t index){
+  if (index >= s->len){
+    perror("Index out of bounds");
+    return '\0';
+  } 
+  return s->arr[index];
 }
 
-char* char_at(string s, int index){
-  if(index > s.len){
-    perror("Index out of bound");
-  }
-  else if(is_ascii(s.arr[index])){
-    return &s.arr[index];
-  }
-  else{
-    char* str;
-    int i = index;
-    printf("Not ascii");
-    while(is_ascii(s.arr[index])){
-      str[i] = s.arr[index];
-      i++;
-      printf("%d", i);
-    }
-    return str;
-  }
-}
 
-int grow_capacity(int old_capacity){
-  return ((old_capacity < 8) ? 8 : (old_capacity * 2));
+
+size_t grow_capacity(size_t old_capacity){
+  return ((old_capacity+1 < 8) ? 8 : (old_capacity * 2));
 }
 
 void add_char(string *s, char data){
-  int old_capacity = s->capacity;
-  if(old_capacity < s->len + 1){
-    s->capacity = grow_capacity(old_capacity);
-    s->arr = allocate(s->arr, sizeof(char) * old_capacity, sizeof(char) * s->capacity);
+  if (s->capacity < s->len + 2){
+    size_t new_capacity = grow_capacity(s->capacity);
+    char *tmp = allocate(s->arr, new_capacity);
+    if (!tmp){
+      return;
+    }
+    s->arr = tmp;
+    s->capacity = new_capacity;
   }
-  s->arr[s->len] = data;
-  s->len++;
+  s->arr[s->len++] = data;
+  s->arr[s->len] = '\0';
 }
 
-int find(string s, char c){
-  for(int i = 0; i < s.len; i++){
-    if(s.arr[i] == c){
-      return i;
-    }
-    else{
-      continue;
+
+ssize_t find(const string *s, char c){
+  for(size_t i = 0; i < s->len; i++){
+    if(s->arr[i] == c){
+      return (ssize_t)i;
     }
   }
   return -1;
 }
 
 void clear(string *s){
-  if(is_empty(*s)){
-    perror("String is empty");
+  if(!s || is_empty(s)){
+    return;
   }
-  else{
-    s->arr = NULL;
-    s->len = 0; 
+  else if(s->arr[0] != '\0'){
+    //before we were freeing the memory which could've led to the buffer pointer being lost, now we are just resetting the values
+    s->arr[0] = '\0';
+    s->len = 0;
   }
 }
 
-void add_string(string *s, char *data){
+void add_string(string *s,const char *data){
   // int old_capacity = s->capacity;
   // if(old_capacity < s->len+1){
   //   s->capacity = grow_capacity(old_capacity);
   //   s->arr = allocate(s->arr, sizeof(char) * old_capacity, sizeof(char) * s->capacity); 
   // }
-
-  for(int i = 0; i < strlen(data); i++){
+  for(size_t i = 0;data[i] != '\0';i++){
     add_char(s, data[i]);
   }
   
 }
 
-bool cmp_string(string s1, string s2){
-  if(s1.len != s2.len){
+bool cmp_string(const string *s1,const string *s2){
+  if(s1->len != s2->len){
     return false;
   }
   else{
-    for(int i = 0; i < s1.len; i++){
-      if(s1.arr[i] != s2.arr[i]){
+    for(size_t i = 0; i < s1->len; i++){
+      if(s1->arr[i] != s2->arr[i]){
         return false;
       }
     }
@@ -105,22 +97,26 @@ bool cmp_string(string s1, string s2){
   return true;
 }
 
-void concat(string *s1, string *s2){
+void concat(string *s1,const string *s2){
   add_string(s1, s2->arr);
 }
 
 void free_string(string *s){
-  allocate(s->arr, sizeof(char) * s->len, 0);
+  //arr set to NULL, len is reset to 0, capacity is reset to 0
+  free(s->arr);//better to use free than calling allocate with size 0
+  s->arr = NULL;
+  s->len = 0;
+  s->capacity = 0;
 }
 
-void print_string(string s){
-  printf("{ len: %d, capacity: %d, content: %s } \n", s.len, s.capacity, s.arr);
+void print_string(const string *s){
+  printf("{ len: %zu, capacity: %zu, content: %s } \n", s->len, s->capacity, s->arr?s->arr:"NULL");
 }
 
-bool is_empty(string s){
-  return ((s.arr == NULL && s.len == 0) ? true : false);
+bool is_empty(const string *s){
+  return s->len == 0;//cleared string is also empty
 }
 
 bool is_ascii(char c){
-  return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c <= '9';
+  return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9';
 }

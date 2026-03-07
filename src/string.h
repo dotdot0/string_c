@@ -4,11 +4,11 @@
 
 #include <stdlib.h>
 #include <stdbool.h>
-
+#include <sys/types.h>
 typedef struct{
   char* arr;
-  int len;
-  int capacity;
+  size_t len;
+  size_t capacity;
 }string;
 
 void init_string(string *s);
@@ -17,30 +17,30 @@ void add_char(string *s, char data);
 
 void free_string(string *s);
 
-void print_string(string s);
+void print_string(const string *s);
 
-int len_str(string s);
+size_t len_str(const string *s);
 
-int capacity_str(string s);
+size_t capacity_str(const string *s);
 
 //returns char at index 
-char* char_at(string s, int index);
+char char_at(const string *s, size_t index);
 
 //Returns string as a string literal(char *s)
-char* str(string s);
+const char* str(const string *s);
 
-bool is_empty(string s);
+bool is_empty(const string *s);
 
-int find(string s, char c);
+ssize_t find(const string *s, char c);
 
-void add_string(string *s, char *data);
+void add_string(string *s,const char *data);
 
-void concat(string *s1, string *s2);
+void concat(string *s1,const string *s2);
 
 //Clear the content of the string but leaves the capacity
 void clear(string *s);
 
-bool cmp_string(string s1, string s2);
+bool cmp_string(const string *s1, const string *s2);
 
 bool is_ascii(char c);
 

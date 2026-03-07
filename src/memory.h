@@ -4,6 +4,6 @@
 
 #include <stdlib.h>
 
-char* allocate(char* pointer, int old_size, int new_size);
+char* allocate(char* pointer, size_t new_size);
 
 #endif
